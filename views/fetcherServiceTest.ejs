@@ -1,12 +1,51 @@
 <!DOCTYPE html>
 <html>
   <head>
+      <meta charset="UTF-8">
     <title><%= title %></title>
     <link rel='stylesheet' href='/stylesheets/style.css' />
   </head>
   <body>
     <h1><%= title %></h1>
     <p>Welcome to <%= title %></p>
+
+
+    <button id="fetchBtn">Trigger Backend Fetch</button>
+
+    <div id="status">Click button to fetch...</div>
+    <pre id="output"></pre>
+
+    <script>
+		const fetchBtn = document.getElementById('fetchBtn');
+		const statusDiv = document.getElementById('status');
+		const outputPre = document.getElementById('output');
+
+		// Async function to call your Express server
+		async function triggerBackendFetch() {
+			statusDiv.innerText = "Fetching data from Binance via server...";
+			outputPre.innerText = "";
+
+			try {
+				// Call the endpoint on the same server
+				const response = await fetch('/api-fetch');
+				const data = await response.json();
+
+				if (data.success) {
+					statusDiv.innerText = `Success! Last updated: ${data.latestData.timestamp}`;
+					// Display the formatted crypto object returned by your function
+					outputPre.innerText = JSON.stringify(data.latestData, null, 2);
+				} else {
+					statusDiv.innerText = "Server error occurred.";
+				}
+			} catch (err) {
+				statusDiv.innerText = "Failed to connect to the server.";
+				console.error(err);
+			}
+		}
+
+		// Attach click event to the button
+		fetchBtn.addEventListener('click', triggerBackendFetch);
+    </script>
 
 
   </body>
