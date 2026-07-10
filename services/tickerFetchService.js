@@ -122,7 +122,7 @@ function saveHistory_Csv(entry) {
 console.log(`[INIT] History storage folder: ${config.historyFolderPath}`);
 console.log(`[INIT] History CSV file: ${config.historyFilePath_csv}`);
 // loadHistory_Json();
-loadHistory_Csv();
+// loadHistory_Csv();
 
 async function fetchData() {
   const symbols = config.symbols;
@@ -198,7 +198,7 @@ async function fetchData() {
     }
     
     // saveHistory_Json();
-    saveHistory_Csv(entry);
+    // saveHistory_Csv(entry);
     console.log(`[${timestamp}] Stored data for ${symbols.join(', ')}`);
     return results; // Return the raw results for debugging/testing
   } catch (err) {

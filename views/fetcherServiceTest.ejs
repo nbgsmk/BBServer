@@ -10,6 +10,7 @@
     <p>Welcome to <%= title %></p>
 
 
+    <a href="/fetcherServiceTest/api-fetch">/fetcherServiceTest/api-fetch</a>
     <button id="fetchBtn">Trigger Backend Fetch</button>
 
     <div id="status">Click button to fetch...</div>
@@ -27,7 +28,7 @@
 
 			try {
 				// Call the endpoint on the same server
-				const response = await fetch('/api-fetch');
+				const response = await fetch('/fetcherServiceTest/api-fetch');
 				const data = await response.json();
 
 				if (data.success) {

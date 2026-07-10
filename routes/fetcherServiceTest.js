@@ -17,14 +17,14 @@ router.get('/', function(req, res, next) {
 router.get('/api-fetch', async function (req, res, next) {
 	try {
 		// 1. Execute your function
-		await tickerFetchService.fetchData();
+		let history = await tickerFetchService.fetchData();
 
 
 		// 2. Respond to the frontend with the newly updated history
 		res.json({
 			success: true,
 			message: "Data fetched and stored successfully",
-			latestData: history[history.length - 1]
+			latestData: history
 		});
 	} catch (error) {
 		res.status(500).json({success: false, error: error.message});
