@@ -1,4 +1,4 @@
-const tickerFetchService = require('../services/tickerFetchService');
+const tickerFetchService = require('../services/tickerFetch');
 
 async function test() {
   console.log('Starting fetch to get raw response...');

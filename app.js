@@ -6,11 +6,12 @@ var logger = require('morgan');
 
 var indexRouter = require('./routes/index');
 var chartsRouter = require('./routes/charts');
-var fetchTestRouter = require('./routes/fetcherServiceTest');
 var statsRouter = require('./routes/stats');
+var tickerFetchTestRouter = require('./routes/tickerFetchTest');
 var usersRouter = require('./routes/users');
 
-var tickerFetchService = require('./services/tickerFetchService');
+var tickerFetchService = require('./services/tickerFetch');
+
 
 ///////
 // index.1 enable to fetch folder contents without html
@@ -35,10 +36,10 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
-app.use('/charts', chartsRouter);
-app.use('/fetcherServiceTest', fetchTestRouter);
-app.use('/stats', statsRouter);
-app.use('/users', usersRouter);
+app.use(chartsRouter.TOP, chartsRouter.router);
+app.use(tickerFetchTestRouter.TOP, tickerFetchTestRouter.router);
+app.use(statsRouter.TOP, statsRouter.router);
+app.use(usersRouter.TOP, usersRouter.router);
 
 
 ////////////////

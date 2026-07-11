@@ -1,6 +1,9 @@
 var express = require('express');
 var router = express.Router();
 
+const TOP = '/stats';
+
+
 /* GET home page. */
 router.get('/', function(req, res, next) {
   res.render('stats', {
@@ -9,4 +12,8 @@ router.get('/', function(req, res, next) {
   });
 });
 
-module.exports = router;
+
+module.exports = {
+	router: router,
+	TOP: TOP
+};

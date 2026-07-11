@@ -1,9 +1,10 @@
 var express = require('express');
 var router = express.Router();
 
-var tickerFetchService = require('../services/tickerFetchService');
+var tickerFetchService = require('../services/tickerFetch');
 const { fetchData, history } = tickerFetchService;
 
+const TOP = '/fetcherServiceTest';
 
 
 /* GET home page. */
@@ -31,4 +32,7 @@ router.get('/api-fetch', async function (req, res, next) {
 	}
 });
 
-module.exports = router;
+module.exports = {
+	router: router,
+	TOP: TOP
+};
