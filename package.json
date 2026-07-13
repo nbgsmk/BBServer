@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "start": "node ./bin/www",
-    "test-fetcher": "node test/test_multi_fetch.js"
+    "test-fetcher": "node test/test_multi_fetch.js",
+    "hotswap": "nodemon ./bin/www"
   },
   "dependencies": {
     "cookie-parser": "~1.4.4",
@@ -15,5 +16,8 @@
     "lightweight-charts": "^5.2.0",
     "morgan": "~1.9.1",
     "serve-index": "^1.9.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }
