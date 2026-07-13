@@ -1,0 +1,28 @@
+.horzo{
+    display: flex;
+    border: 1px solid red;
+}
+.symbol{
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: fit-content;
+    height: fit-content;
+}
+.intervali{
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: fit-content;
+    height: fit-content;
+}
+.button{
+    display: inline-block;
+    height: min-content;
+    width: min-content;
+}
+#tv_chart{
+    position: absolute;
+    width: 90vw;
+    height: 90vh;
+}

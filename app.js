@@ -2,6 +2,16 @@ var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
+
+// ****************** TREBALO PA NIJE TREBALO **************** //
+// var fileURLToPath = require('url').fileURLToPath;
+// var dirname = require('path').dirname;
+// const srcDir = dirname(__dirname);
+
+// console.log(__filename);
+// console.log(__dirname);
+// ****************** TREBALO PA NIJE TREBALO **************** //
+
 var logger = require('morgan');
 
 var indexRouter = require('./routes/index');
@@ -20,6 +30,15 @@ const publicPath = path.join(__dirname, '/public/historical-data');
 ///////
 
 var app = express();
+
+// ****************** TREBALO PA NIJE TREBALO **************** //
+// Set CSP header to allow inline styles (required for lightweight-charts)
+// app.use((req, res, next) => {
+// 	res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'");
+// 	next();
+// });
+// ****************** TREBALO PA NIJE TREBALO **************** //
+
 
 // Start ticker price fetching service
 tickerFetchService.start();

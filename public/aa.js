@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				{ time: '2019-04-17', value: 96.63 },
 				{ time: '2019-04-18', value: 76.64 },
 				{ time: '2019-04-19', value: 81.89 },
-				{ time: '2019-04-20', value: 74.43 }
+				{ time: '2019-04-20', value: 78.43 }
 			]);
 
 			// Fit content
