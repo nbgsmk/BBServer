@@ -4,51 +4,39 @@
 	<link rel="stylesheet" href="./aa.css">
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>TWC</title>
+	<title>TradingView Lightweight Charts</title>
 </head>
 <body>
-
-
-
-
-<!-- Target container wrapper -->
-<div id="tv_chart">
-
-	PAT KA ZE CC
-	<div class="horzo">
-		<input type="radio" id="btcusdt" name="rg_symbol" value="BTCUSDT" onchange="promeni_ticker(this.id)">
-		<label for="btcusdt">BTC</label><br>
-		<input type="radio" id="ethusdt" name="rg_symbol" value="ETHUSDT" onchange="promeni_ticker(this.id)">
-		<label for="ethusdt">ETH</label><br>
-
-		<div class="intervali">
-			<button id="1m" onClick="promeni_interval(this.id)" class="button">1m</button>
-			<button id="3m" onClick="promeni_interval(this.id)" class="button">3m</button>
-			<button id="5m" onClick="promeni_interval(this.id)" class="button">5m</button>
-			<button id="15m" onClick="promeni_interval(this.id)" class="button">15m</button>
-			<button id="30m" onClick="promeni_interval(this.id)" class="button">30m</button>
-
-			<button id="1h" onClick="promeni_interval(this.id)" class="button">1H</button>
-			<button id="2h" onClick="promeni_interval(this.id)" class="button">2H</button>
-			<button id="4h" onClick="promeni_interval(this.id)" class="button">4H</button>
-			<button id="8h" onClick="promeni_interval(this.id)" class="button">8H</button>
-
-			<button id="1d" onClick="promeni_interval(this.id)" class="button">1D</button>
-			<button id="3d" onClick="promeni_interval(this.id)" class="button">3D</button>
-
-			<button id="1w" onClick="promeni_interval(this.id)" class="button">1W</button>
-
-		</div>
-	</div>
-
+<div class="horzo" style="gap:12px; padding:8px;">
+  <div class="symbol">
+    <label>Symbol:
+      <select id="symbol">
+		<option value="ETHUSDT">ETHUSDT</option>
+        <option value="BTCUSDT">BTCUSDT</option>
+        <option value="BNBUSDT">BNBUSDT</option>
+      </select>
+    </label>
+  </div>
+  <div class="intervali">
+    <label>Interval:
+      <select id="interval">
+        <option value="1m">1m</option>
+        <option value="3m">3m</option>
+        <option value="5m">5m</option>
+        <option value="15m">15m</option>
+        <option value="30m">30m</option>
+        <option value="1h">1h</option>
+        <option value="2h">2h</option>
+        <option value="4h">4h</option>
+        <option value="1d">1d</option>
+      </select>
+    </label>
+  </div>
 </div>
 
-<!-- Load chart library first -->
-<!-- <script src="./lightweight-charts.standalone.production.js"></script> -->
-<script src="./lightweight-charts.standalone.development.js"></script>
-<!-- Then load our script -->
+<div id="tv_chart"></div>
+
+<script src="./lightweight-charts.standalone.production.js"></script>
 <script src="aa.js"></script>
-
 </body>
-
 </html>
