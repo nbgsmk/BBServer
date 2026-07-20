@@ -1,30 +1,37 @@
 var express = require('express');
-const tickerFetchService = require("../services/tickerFetch");
 var router = express.Router();
+const binanceApi = require('../services/binanceApi');
 
 const TOP = '/binance';
 
-
-/* GET home page. */
-router.get('/', async function(req, res, next) {
+/* Proxy Binance-style requests. Accepts paths like /binance/api/v3/klines?symbol=BTCUSDT */
+// Use router.use to avoid path pattern parsing issues and handle all subpaths
+router.use(async function(req, res, next) {
 	try {
-		const base = 'https://api.binance.com/api/v3/';
-		const endpoint = base + req.url;
-		// 1. Execute your function
-		let kli = await binanceApi.fetch();
+		// Compute path+query to forward to Binance by stripping the mount prefix (req.baseUrl)
+		const pathWithQuery = (req.originalUrl || req.url).substring(req.baseUrl ? req.baseUrl.length : 0) || '/';
 
+		// Only proxy GET requests; forward others to next middleware
+	if (req.method !== 'GET') return next();
 
-		// 2. Respond to the frontend with the newly updated history
-		res.json({
-			success: true,
-			message: "Data fetched and stored successfully",
-			latestData: history
+	// Call service to proxy the request
+		const result = await binanceApi.proxyBinance(pathWithQuery, {
+			headers: {
+				'accept': req.get('accept') || 'application/json'
+			}
 		});
+
+		// Forward relevant headers and status
+		if (result && result.headers && result.headers['content-type']) {
+			res.type(result.headers['content-type']);
+		}
+
+		res.status(result.status || 200).send(result.body);
 	} catch (error) {
+		console.error('Binance proxy error:', error);
 		res.status(500).json({success: false, error: error.message});
 	}
 });
-
 
 module.exports = {
 	router: router,
