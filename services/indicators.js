@@ -1,19 +1,29 @@
 // Technical indicators service for klines data
-// Extensible structure for adding SMA, EMA, RSI, MACD, etc.
+// Uses trading-signals library for production-ready indicators
 // Expects klines format: [[timestamp, open, high, low, close, volume, ...], ...]
+
+const { SMA } = require('trading-signals');
 
 function calculateSMA(closes, period) {
 	if (!closes || closes.length < period) return [];
 	
-	const sma = [];
-	for (let i = period - 1; i < closes.length; i++) {
-		let sum = 0;
-		for (let j = 0; j < period; j++) {
-			sum += closes[i - j];
+	const smaIndicator = new SMA(period);
+	const results = [];
+	
+	// Feed prices into the indicator one at a time
+	for (const price of closes) {
+		smaIndicator.update(price);
+		const value = smaIndicator.getResult();
+		// Only collect results once we have enough data points (value is not null)
+		if (value !== null) {
+			results.push(value);
 		}
-		sma.push(sum / period);
 	}
-	return sma;
+	
+	// Return format: single number if 1 result, comma-separated string if multiple
+	if (results.length === 0) return [];
+	if (results.length === 1) return results[0];
+	return results.join(',');
 }
 
 function calculateIndicators(klines, options = {}) {
