@@ -14,8 +14,9 @@ var cookieParser = require('cookie-parser');
 
 var logger = require('morgan');
 
-var indexRouter = require('./routes/index');
+var binanceRouter = require('./routes/binance');
 var chartsRouter = require('./routes/charts');
+var indexRouter = require('./routes/index');
 var statsRouter = require('./routes/stats');
 var tickerFetchTestRouter = require('./routes/tickerFetchTest');
 var usersRouter = require('./routes/users');
@@ -55,6 +56,7 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
+app.use(binanceRouter.TOP, binanceRouter.router);
 app.use(chartsRouter.TOP, chartsRouter.router);
 app.use(tickerFetchTestRouter.TOP, tickerFetchTestRouter.router);
 app.use(statsRouter.TOP, statsRouter.router);
