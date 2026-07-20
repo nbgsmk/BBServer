@@ -1,6 +1,7 @@
 var express = require('express');
 var router = express.Router();
 const binanceApi = require('../services/binanceApi');
+const indicators = require('../services/indicators');
 
 const TOP = '/binance';
 
@@ -12,21 +13,31 @@ router.use(async function(req, res, next) {
 		const pathWithQuery = (req.originalUrl || req.url).substring(req.baseUrl ? req.baseUrl.length : 0) || '/';
 
 		// Only proxy GET requests; forward others to next middleware
-	if (req.method !== 'GET') return next();
+		if (req.method !== 'GET') return next();
 
-	// Call service to proxy the request
+		// Call service to proxy the request
 		const result = await binanceApi.proxyBinance(pathWithQuery, {
 			headers: {
 				'accept': req.get('accept') || 'application/json'
 			}
 		});
 
+		// Check if this is a klines request; if so, calculate and attach indicators
+		let responseBody = result.body;
+		if (pathWithQuery.includes('/api/v3/klines') && Array.isArray(result.body)) {
+			const indicatorData = indicators.calculateIndicators(result.body, { sma: [2, 5] });
+			responseBody = {
+				klines: result.body,
+				indicators: indicatorData
+			};
+		}
+
 		// Forward relevant headers and status
 		if (result && result.headers && result.headers['content-type']) {
 			res.type(result.headers['content-type']);
 		}
 
-		res.status(result.status || 200).send(result.body);
+		res.status(result.status || 200).json(responseBody);
 	} catch (error) {
 		console.error('Binance proxy error:', error);
 		res.status(500).json({success: false, error: error.message});
