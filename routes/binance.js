@@ -2,6 +2,7 @@ var express = require('express');
 var router = express.Router();
 const binanceApi = require('../services/binanceApi');
 const indicators = require('../services/indicators');
+const { normalizeKlines } = require('../services/exchangeNormalizer');
 
 const TOP = '/binance';
 
@@ -22,12 +23,13 @@ router.use(async function(req, res, next) {
 			}
 		});
 
-		// Check if this is a klines request; if so, calculate and attach indicators
+		// Check if this is a klines request; if so, normalize and calculate indicators
 		let responseBody = result.body;
 		if (pathWithQuery.includes('/api/v3/klines') && Array.isArray(result.body)) {
-			const indicatorData = indicators.calculateIndicators(result.body, { sma: [2, 5] });
+			const normalizedKlines = normalizeKlines(result.body, 'binance');
+			const indicatorData = indicators.calculateIndicators(normalizedKlines, { sma: [2, 5] });
 			responseBody = {
-				klines: result.body,
+				klines: normalizedKlines,
 				indicators: indicatorData
 			};
 		}
