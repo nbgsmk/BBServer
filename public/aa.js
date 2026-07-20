@@ -26,15 +26,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let all = [];
     let fetchStart = startMs;
     while (fetchStart < endMs) {
-      const url = new URL('https://api.binance.com/api/v3/klines');
+      const url = new URL('/binance/api/v3/klines', window.location.origin);
       url.searchParams.set('symbol', symbol);
       url.searchParams.set('interval', interval);
       url.searchParams.set('limit', String(limit));
       url.searchParams.set('startTime', String(fetchStart));
       url.searchParams.set('endTime', String(endMs));
       const res = await fetch(url.toString());
-      if (!res.ok) throw new Error(`Binance ${res.status}`);
-      const data = await res.json();
+      if (!res.ok) throw new Error(`Binance proxy ${res.status}`);
+      const response = await res.json();
+      
+      // Handle wrapped response format: {klines, indicators} from proxy, or raw array from direct Binance
+      const data = response.klines || response;
+      
       if (!data || data.length === 0) break;
       all = all.concat(data);
       if (data.length < limit) break;
