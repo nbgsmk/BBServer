@@ -7,8 +7,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!container) { console.error('Chart container not found'); return; }
 
   const chart = LW.createChart(container, {
-    layout: { background: { color: '#131722' }, textColor: '#DDD' },
-    timeScale: { timeVisible: true, secondsVisible: false }
+    layout: {
+		background: { color: '#131722' },
+		textColor: '#DDD'
+	},
+	grid: {
+		vertLines: { color: '#1e4331'},
+		horzLines: { color: '#1e4331' },
+	},
+    timeScale: {
+		timeVisible: true,
+		secondsVisible: false
+	}
   });
 
   const candleSeries = chart.addSeries(LW.CandlestickSeries);
@@ -115,22 +125,26 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('fetch klines start', { reqId, symbol, interval, start: new Date(startMsPadded).toISOString(), end: new Date(endMsPadded).toISOString(), padCandles });
 
     try {
-      const candles = await fetchKlines(symbol, interval, startMsPadded, endMsPadded);
+      const fetched = await fetchKlines(symbol, interval, startMsPadded, endMsPadded);
 
       if (reqId !== visibleReqId) {
         console.log('stale fetch result ignored', reqId);
         return;
       }
 
-      if (candles && candles.length) {
+      if (fetched && fetched.klines.length) {
         // Merge by time: existing lastData + new candles (new overrides old)
         const map = new Map();
-        for (const d of lastData) map.set(d.time, d);
-        for (const d of candles) map.set(d.time, d);
+        // for (const d of lastData) map.set(d.time, d);
+		  for (let i = 0; i < lastData.length; i++) {
+			  const d = lastData[i];
+			  map.set(d.time, d);
+		  }
+        for (const d of fetched.klines) map.set(d.time, d);
         const merged = Array.from(map.values()).sort((a, b) => a.time - b.time);
         lastData = merged;
         candleSeries.setData(merged);
-        console.log('fetch klines applied', { reqId, count: candles.length, total: merged.length });
+        console.log('fetch klines applied', { reqId, count: fetched.klines.length, total: merged.length });
       } else {
         console.log('No candles for visible range — keeping existing series data', { reqId });
       }
@@ -185,8 +199,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const candlesWanted = 200;
     const startMs = now - intervalMs * candlesWanted;
     try {
-      const candles = await fetchKlines(symbol, interval, startMs, now);
-      lastData = candles || [];
+      const fetched = await fetchKlines(symbol, interval, startMs, now);
+      lastData = fetched || [];					// default to empty array [] if any errors
       candleSeries.setData(lastData.klines);
       chart.timeScale().fitContent();
       // mark initial data loaded so visible-range handlers can run
