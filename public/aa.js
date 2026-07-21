@@ -23,7 +23,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function fetchKlines(symbol, interval, startMs, endMs) {
     const limit = 1000;
-    let all = [];
+    let allKlines = [];
+	let allIndicators = [];
     let fetchStart = startMs;
     while (fetchStart < endMs) {
       const url = new URL('/binance/api/v3/klines', window.location.origin);
@@ -38,23 +39,38 @@ document.addEventListener('DOMContentLoaded', () => {
       
       // Handle wrapped response format: {klines, indicators} from proxy, or raw array from direct Binance
       const data = response.klines || response;
+	  const indic = response.indicators || response;
       
       if (!data || data.length === 0) break;
-      all = all.concat(data);
+		allKlines = allKlines.concat(data);
+		allIndicators = allIndicators.concat(indic);
       if (data.length < limit) break;
       const lastOpen = data[data.length - 1][0];
       const step = intervalMsMap[interval] || (data[data.length - 1][6] - data[0][0]);
       fetchStart = lastOpen + (step || 1);
-      if (all.length > 50000) break;
+      if (allKlines.length > 50000) break;
     }
-    return all.map(k => ({
-      time: Math.floor(k[0] / 1000),
-      open: parseFloat(k[1]),
-      high: parseFloat(k[2]),
-      low: parseFloat(k[3]),
-      close: parseFloat(k[4]),
-      volume: parseFloat(k[5])
-    }));
+    // return allKlines.map(k => ({
+    //   time: Math.floor(k[0] / 1000),
+    //   open: parseFloat(k[1]),
+    //   high: parseFloat(k[2]),
+    //   low: parseFloat(k[3]),
+    //   close: parseFloat(k[4]),
+    //   volume: parseFloat(k[5])
+    // }));
+
+	return {
+		klines: allKlines.map(k => ({
+		  time: Math.floor(k[0] / 1000),
+		  open: parseFloat(k[1]),
+		  high: parseFloat(k[2]),
+		  low: parseFloat(k[3]),
+		  close: parseFloat(k[4]),
+		  volume: parseFloat(k[5])
+		})),
+		indicators: allIndicators
+
+	}
   }
 
   function debounce(fn, wait=250) {
@@ -171,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const candles = await fetchKlines(symbol, interval, startMs, now);
       lastData = candles || [];
-      candleSeries.setData(lastData);
+      candleSeries.setData(lastData.klines);
       chart.timeScale().fitContent();
       // mark initial data loaded so visible-range handlers can run
       initialDataLoaded = true;

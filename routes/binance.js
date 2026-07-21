@@ -25,7 +25,8 @@ router.use(async function(req, res, next) {
 		// Check if this is a klines request; if so, calculate and attach indicators
 		let responseBody = result.body;
 		if (pathWithQuery.includes('/api/v3/klines') && Array.isArray(result.body)) {
-			const indicatorData = indicators.calculateIndicators(result.body, { sma: [2, 5] });
+			var indikatori = { sma: [2, 5], ema: [3, 7] };
+			const indicatorData = indicators.calculateIndicators(result.body, indikatori);
 			responseBody = {
 				klines: result.body,
 				indicators: indicatorData
