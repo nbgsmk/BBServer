@@ -33,6 +33,38 @@ document.addEventListener('DOMContentLoaded', () => {
 		priceLineVisible: false,
 		lastValueVisible: true,
 	});
+
+	/////////////////////////////////////////////////
+	/////////////////////////////////////////////////
+	/////////////////////////////////////////////////
+	const sma2Series = chart.addSeries(LW.LineSeries, {
+		color: '#2962FF', // Plava boja za SMA 2
+		lineWidth: 1,
+		title: 'SMA 2',
+	});
+
+	const sma5Series = chart.addSeries(LW.LineSeries, {
+		color: '#FF6D00', // Narandžasta boja za SMA 5
+		lineWidth: 1,
+		title: 'SMA 5',
+	});
+
+	const ema3Series = chart.addSeries(LW.LineSeries, {
+		color: '#E040FB', // Ljubičasta boja za EMA 3
+		lineWidth: 1,
+		title: 'EMA 3',
+	});
+
+	const ema7Series = chart.addSeries(LW.LineSeries, {
+		color: '#00E676', // Zelena boja za EMA 7
+		lineWidth: 1,
+		title: 'EMA 7',
+	});
+	/////////////////////////////////////////////////
+	/////////////////////////////////////////////////
+	/////////////////////////////////////////////////
+
+
 	const symbolEl = document.getElementById('symbol');
 	const intervalEl = document.getElementById('interval');
 
@@ -229,7 +261,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}, 1000);
 
-	async function loadRecent() {
+
+	///////////////////////////////////////////////
+	/////////////// PRETHODNO ////////////////////
+	//////////////////////////////////////////////
+	async function loadRecent__OLD() {
 		const symbol = symbolEl ? symbolEl.value : 'BTCUSDT';
 		const interval = intervalEl ? intervalEl.value : '1m';
 		const now = Date.now();
@@ -247,6 +283,60 @@ document.addEventListener('DOMContentLoaded', () => {
 			console.error('Initial fetch error:', err);
 		}
 	}
+	///////////////////////////////////////////////
+	///////////////// NOVO  //////////////////////
+	//////////////////////////////////////////////
+	async function loadRecent__NEW() {
+		// ... (kod za formiranje URL-a, symbol i interval ostaje isti) ...
+
+		try {
+			const response = await fetch(`/binance/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=1000`);
+			const data = await response.json();
+
+			// Bezbednosna provera nove strukture podataka
+			if (!data || !Array.isArray(data.klines)) {
+				console.error('Nevalidan format podataka sa servera');
+				return;
+			}
+
+			// 1. Mapiranje Binance klines niza u Lightweight Charts format svećica
+			const formattedCandles = data.klines.map(d => ({
+				time: Math.floor(d[0] / 1000), // Open time pretvoren u sekunde
+				open: parseFloat(d[1]),
+				high: parseFloat(d[2]),
+				low: parseFloat(d[3]),
+				close: parseFloat(d[4])
+			}));
+
+			// Postavljanje svećica na grafikon
+			candleSeries.setData(formattedCandles);
+
+			// 2. Postavljanje indikatora na njihove linije ako postoje u odgovoru
+			if (data.indicators) {
+				if (data.indicators.sma2) sma2Series.setData(data.indicators.sma2);
+				if (data.indicators.sma5) sma5Series.setData(data.indicators.sma5);
+				if (data.indicators.ema3) ema3Series.setData(data.indicators.ema3);
+				if (data.indicators.ema7) ema7Series.setData(data.indicators.ema7);
+			}
+
+			// Podesite vidljivi opseg (Ovo već imate na kraju funkcije)
+			chart.timeScale().fitContent();
+			initialDataLoaded = true;
+
+		} catch (err) {
+			console.error('Greška pri učitavanju istorijskih podataka:', err);
+		}
+	}
+	////////////////////////////////////////////////
+	////////////////////////////////////////////////
+	////////////////////////////////////////////////
+	async function loadRecent(){
+		await loadRecent__OLD();
+	}
+	////////////////////////////////////////////////
+	////////////////////////////////////////////////
+	////////////////////////////////////////////////
+
 
 	if (symbolEl !== null && symbolEl !== undefined) {
 		symbolEl.addEventListener('change', loadRecent);
