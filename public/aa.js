@@ -22,6 +22,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const candleSeries = chart.addSeries(LW.CandlestickSeries);
+  const emaSeries = chart.addSeries(LW.LineSeries, {color: '#2962FF', // Blue line
+    lineWidth: 1,
+    priceLineVisible: false,
+    lastValueVisible: true,
+  });
   const symbolEl = document.getElementById('symbol');
   const intervalEl = document.getElementById('interval');
 
@@ -30,6 +35,26 @@ document.addEventListener('DOMContentLoaded', () => {
     '30m': 1_800_000, '1h': 3_600_000, '2h': 7_200_000, '4h': 14_400_000,
     '6h': 21_600_000, '8h': 28_800_000, '12h': 43_200_000, '1d': 86_400_000
   };
+
+  function calculateSMA(candles, period = 20) {
+    const smaData = [];
+    for (let i = 0; i < candles.length; i++) {
+      if (i < period - 1) {
+        // Not enough historical candles to compute SMA yet
+        continue;
+      }
+      let sum = 0;
+      for (let j = 0; j < period; j++) {
+        sum += candles[i - j].close;
+      }
+      smaData.push({
+        time: candles[i].time,
+        value: sum / period
+      });
+    }
+    return smaData;
+  }
+
 
   async function fetchKlines(symbol, interval, startMs, endMs) {
     const limit = 1000;
@@ -144,6 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const merged = Array.from(map.values()).sort((a, b) => a.time - b.time);
         lastData = merged;
         candleSeries.setData(merged);
+        emaSeries.setData(calculateSMA(merged, 20));
         console.log('fetch klines applied', { reqId, count: fetched.klines.length, total: merged.length });
       } else {
         console.log('No candles for visible range — keeping existing series data', { reqId });
